@@ -34,6 +34,9 @@ def main():
         item["foreign_letters"] = [letter for letter, _ in foreign_letters(item["text"])]
         flagged += bool(item["foreign_letters"])
         item["reviewed"] = False
+        done = data["segments"].index(item) + 1
+        if done % 10 == 0:
+            print(f"{a.manifest.stem}: {done}/{len(data['segments'])} segments", flush=True)
     dest = a.manifest.with_suffix(".transcribed.json")
     dest.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"{len(data['segments'])} segments, {flagged} with non-Macedonian letters (see \"foreign_letters\")")
