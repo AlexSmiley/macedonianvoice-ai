@@ -1,0 +1,6 @@
+# Stress lexicon: word with U+0301 on the stressed vowel (or syllabic р), TAB, status.
+# Add only words whose stress differs from the antepenultimate rule, or that a reviewer confirmed.
+# status: seed_lexicon (unreviewed) | reviewed (confirmed by a named linguist; record who in the commit message)
+маке́донски	seed_lexicon
+ја́зик	seed_lexicon
+литерату́ра	seed_lexicon
