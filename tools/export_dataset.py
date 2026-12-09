@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from linguistics import annotate, to_ipa  # noqa: E402
+from linguistics import annotate, foreign_letters, to_ipa  # noqa: E402
 
 
 def rows(manifest_path):
@@ -24,6 +24,11 @@ def rows(manifest_path):
         text = (item.get("text") or "").strip()
         if not item.get("reviewed") or not text or "|" in text:
             continue
+        foreign = foreign_letters(text)
+        if foreign:
+            # A reviewed transcript must still be Macedonian-only: one ћ or ъ teaches the model a foreign sound.
+            letters = ", ".join(f"{c} ({why})" for c, why in foreign)
+            raise ValueError(f"{item['audio']}: non-Macedonian letters in reviewed text: {letters}")
         audio = (manifest_path.parent / item["audio"]).resolve()
         source = item.get("source") or manifest_path.stem.split(".")[0]
         yield source, f"{audio}|{text}|{annotate(text)}|{to_ipa(text)}"

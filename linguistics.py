@@ -41,6 +41,29 @@ ORTHOGRAPHIC = {"ѝ": "и", "ѐ": "е"}  # ѝ, ѐ
 
 LEXICON_PATH = Path(__file__).parent / "data" / "lexicon.tsv"
 
+# Letters of other Cyrillic alphabets that never occur in Macedonian. Whisper and other
+# multilingual models sometimes write Serbian ћ/ђ for Macedonian ќ/ѓ, or Bulgarian/Russian ъ, щ, я.
+FOREIGN_CYRILLIC = {
+    "ћ": "Serbian (Macedonian: ќ)", "ђ": "Serbian (Macedonian: ѓ)",
+    "ъ": "Bulgarian/Russian", "щ": "Bulgarian/Russian", "ь": "Bulgarian/Russian", "ю": "Bulgarian/Russian",
+    "я": "Bulgarian/Russian", "й": "Bulgarian/Russian", "ы": "Russian", "э": "Russian", "ё": "Russian",
+    "є": "Ukrainian", "і": "Ukrainian/Belarusian", "ї": "Ukrainian", "ў": "Belarusian",
+}
+
+
+def foreign_letters(text):
+    """Letters in ``text`` that are not Macedonian: other Cyrillic alphabets and Latin.
+
+    Returns a sorted list of (letter, explanation). Empty means the text is Macedonian-only.
+    """
+    found = {}
+    for char in unicodedata.normalize("NFC", text.lower()):
+        if char in FOREIGN_CYRILLIC:
+            found[char] = FOREIGN_CYRILLIC[char]
+        elif "a" <= char <= "z":
+            found[char] = "Latin"
+    return sorted(found.items())
+
 
 def _load_lexicon(path=LEXICON_PATH):
     """word -> (stressed nucleus index, status). Stress is marked with U+0301 in the file."""

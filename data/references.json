@@ -33,5 +33,35 @@
     "analysis": "pending",
     "training_allowed": true,
     "redistribution_allowed": false
+  },
+  {
+    "file": "stankovska_ai_replica.wav",
+    "description": "AI-generated replica of the voice of Branka Stankovska (1931-2021), 38 s",
+    "synthetic": true,
+    "voice_of": "Branka Stankovska",
+    "rights": "uploaded by repository owner; consent of the voice owner or estate not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "stankovska_tribute.wav",
+    "description": "Сеќавање за Бранка Станковска (1931-2021): AI-generated replica voice over music, 3 min 47 s",
+    "synthetic": true,
+    "voice_of": "Branka Stankovska",
+    "rights": "uploaded by repository owner; consent of the voice owner or estate not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "mis_ston.wav",
+    "description": "Excerpt in the style of the film Мис Стон (1958): AI-generated replica voices, 1 min 12 s",
+    "synthetic": true,
+    "voice_of": "actors of Мис Стон (1958)",
+    "rights": "uploaded by repository owner; consent of the voice owner or estate not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
   }
 ]

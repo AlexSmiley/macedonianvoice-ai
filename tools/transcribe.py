@@ -1,23 +1,40 @@
+"""First-pass Macedonian transcription. Every segment still needs human review."""
 import argparse
 import json
+import sys
 from pathlib import Path
-from faster_whisper import WhisperModel
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from linguistics import foreign_letters  # noqa: E402
+
+# Steers Whisper towards Macedonian spelling (ѓ ќ ѕ љ њ џ ј) and away from Serbian/Bulgarian forms.
+MACEDONIAN_PROMPT = "Македонски јазик. Ѓорѓи, ќе дојде, ѕвезда, љубов, коњ, џеб, јас."
+
 
 def main():
-    p=argparse.ArgumentParser()
-    p.add_argument("manifest",type=Path)
-    p.add_argument("--model",default="large-v3")
-    p.add_argument("--device",default="cpu")
-    a=p.parse_args()
-    model=WhisperModel(a.model,device=a.device,compute_type="int8" if a.device=="cpu" else "float16")
-    data=json.loads(a.manifest.read_text(encoding="utf-8"))
+    p = argparse.ArgumentParser()
+    p.add_argument("manifest", type=Path)
+    p.add_argument("--model", default="large-v3")
+    p.add_argument("--device", default="cpu")
+    a = p.parse_args()
+    from faster_whisper import WhisperModel
+
+    model = WhisperModel(a.model, device=a.device, compute_type="int8" if a.device == "cpu" else "float16")
+    data = json.loads(a.manifest.read_text(encoding="utf-8"))
+    flagged = 0
     for item in data["segments"]:
-        segments,_=model.transcribe(str(a.manifest.parent/item["audio"]),language="mk",word_timestamps=True)
-        segments=list(segments)
-        item["text"]=" ".join(s.text.strip() for s in segments)
-        item["words"]=[{"word":w.word,"start":w.start,"end":w.end} for s in segments for w in (s.words or [])]
-        item["reviewed"]=False
-    dest=a.manifest.with_suffix(".transcribed.json")
-    dest.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
-if __name__=="__main__":
+        segments, _ = model.transcribe(str(a.manifest.parent / item["audio"]), language="mk",
+                                       initial_prompt=MACEDONIAN_PROMPT, word_timestamps=True)
+        segments = list(segments)
+        item["text"] = " ".join(s.text.strip() for s in segments)
+        item["words"] = [{"word": w.word, "start": w.start, "end": w.end} for s in segments for w in (s.words or [])]
+        item["foreign_letters"] = [letter for letter, _ in foreign_letters(item["text"])]
+        flagged += bool(item["foreign_letters"])
+        item["reviewed"] = False
+    dest = a.manifest.with_suffix(".transcribed.json")
+    dest.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"{len(data['segments'])} segments, {flagged} with non-Macedonian letters (see \"foreign_letters\")")
+
+
+if __name__ == "__main__":
     main()

@@ -39,6 +39,14 @@ class PlanClipsTest(unittest.TestCase):
 
 
 class ExportTest(unittest.TestCase):
+    def test_refuses_serbian_letters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            segments = [{"audio": "a_0.wav", "source": "a.wav", "text": "ћерка", "reviewed": True}]
+            (tmp / "m.json").write_text(json.dumps({"segments": segments}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Serbian"):
+                export([str(tmp / "m.json"), "--out", str(tmp / "out")])
+
     def test_only_reviewed_and_split_by_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
