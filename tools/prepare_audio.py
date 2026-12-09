@@ -29,6 +29,8 @@ def plan_clips(intervals, sr, min_len, max_len, max_gap, rms=None):
                 cut = min(window, key=lambda frame: rms[frame]) * HOP
             else:
                 cut = hi
+            if cut <= start:  # a window shorter than one frame must still move forward
+                cut = hi
             pieces.append((start, cut, mergeable))
             start, mergeable = cut, False  # never glue a forced cut back together
         pieces.append((start, end, mergeable))

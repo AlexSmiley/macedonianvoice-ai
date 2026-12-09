@@ -27,7 +27,7 @@ NON_TRIGGERS = {"в"}
 
 # Clitics that join the next word into one accentual unit: не знам -> нѐ знам,
 # ми рече -> мѝ рече, не ми го даде -> не ми гò даде.
-PROCLITICS = {"не", "да", "ме", "те", "го", "ја", "ги", "ми", "ти", "му", "ѝ", "ни", "ви", "им", "се", "си"}
+PROCLITICS = {"не", "нѐ", "да", "ме", "те", "го", "ја", "ги", "ми", "ти", "му", "ѝ", "ни", "ви", "им", "се", "си"}
 PREPOSITIONS = {"за", "од", "на", "со", "во", "до", "по", "без", "низ", "кон", "пред", "зад", "над", "под", "меѓу"}
 # Preposition + short personal pronoun is one accentual unit: за мене -> зà мене.
 PRONOUNS = {"мене", "тебе", "него", "неа", "нас", "вас", "нив"}
@@ -56,6 +56,8 @@ def _load_lexicon(path=LEXICON_PATH):
             if len(marks) != 1:
                 raise ValueError(f"lexicon entry needs exactly one stress mark: {row[0]!r}")
             nuclei = syllable_nuclei(letters)
+            if marks[0] not in nuclei:
+                raise ValueError(f"lexicon entry marks a letter that is not a vowel or syllabic р: {row[0]!r}")
             lexicon["".join(letters)] = (nuclei.index(marks[0]), status)
     return lexicon
 
@@ -179,10 +181,42 @@ def _number_match(match):
     return words
 
 
+MONTHS = "јануари февруари март април мај јуни јули август септември октомври ноември декември".split()
+# Masculine ordinals for the day of a date: 1.5. -> први мај, 21.5. -> дваесет и први мај.
+ORDINAL_M = dict(zip(UNITS[1:], "први втори трети четврти петти шести седми осми деветти".split()))
+ORDINAL_M.update({word: word + "ти" for word in TEENS + list(TENS.values())})
+DATE = re.compile(r"(?<![\w.,])(\d{1,2})\.\s?(\d{1,2})\.(?:\s?(\d{4})(?:\.)?)?(?![\w,]|\.\d)")
+DOT_DECIMAL = re.compile(r"(?<![\w.,])(\d+)\.(\d{1,2}|\d{4,})(?![\w.,]\d|\w)")
+MINUS = re.compile(r"(?<![\w\d])[-−](?=\d)")
+ANY_DIGITS = re.compile(r"\d+")
+
+
+def _ordinal(words, table):
+    head, _, last = words.rpartition(" ")
+    return (head + " " if head else "") + table.get(last, last)
+
+
+def _date_match(match):
+    day, month, year = (int(g) if g else None for g in match.groups())
+    if not (1 <= day <= 31 and 1 <= month <= 12):
+        return match.group(0).replace(".", " ")
+    words = f"{_ordinal(number_to_words(day), ORDINAL_M)} {MONTHS[month - 1]}"
+    if year is not None:
+        year_words = number_to_words(year)
+        words += " " + (_ordinal(year_words, ORDINAL_F) if year % 100 else year_words)
+    return words
+
+
 def normalize(text):
-    """Unicode NFC, lowercase, numbers expanded to words."""
+    """Unicode NFC, lowercase, numbers expanded to words. No digit is left unread."""
     text = unicodedata.normalize("NFC", text)
+    text = DATE.sub(_date_match, text)
+    text = MINUS.sub("минус ", text)
+    text = DOT_DECIMAL.sub(lambda m: f"{m.group(1)} точка {m.group(2)}", text)
     text = NUMBER.sub(_number_match, text)
+    # Whatever is left (digits glued to letters as in 10км, lists such as 2,3,4) is still read.
+    text = ANY_DIGITS.sub(lambda m: f" {number_to_words(int(m.group(0)))} ", text)
+    text = re.sub(r"[ \t]{2,}", " ", text).strip()
     return text.lower()
 
 
@@ -414,7 +448,7 @@ def to_espeak(text):
         if "punct" in token:
             flush()
             current_unit = None
-            pieces.append(token["punct"] if token["punct"] not in "-–—" else ",")
+            pieces.append("," if set(token["punct"]) <= set("-–—") else token["punct"])
             continue
         if token["status"] == "unsupported":
             flush()

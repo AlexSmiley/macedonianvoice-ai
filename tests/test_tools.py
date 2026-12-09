@@ -32,6 +32,12 @@ class PlanClipsTest(unittest.TestCase):
         self.assertTrue(all((b - a) / sr <= 12 for a, b in clips))
 
 
+    def test_zero_min_length_terminates(self):
+        clips = plan_clips([(0, 24000 * 30)], 24000, 0, 12, 0.35, rms=[0.0] + [1.0] * 3000)
+        self.assertTrue(all(b > a for a, b in clips))
+        self.assertEqual(clips[-1][1], 24000 * 30)
+
+
 class ExportTest(unittest.TestCase):
     def test_only_reviewed_and_split_by_source(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -42,7 +48,10 @@ class ExportTest(unittest.TestCase):
                 {"audio": "b_0.wav", "source": "b.wav", "text": "Македонски јазик", "reviewed": True},
             ]
             (tmp / "m.json").write_text(json.dumps({"segments": segments}), encoding="utf-8")
-            export([str(tmp / "m.json"), "--out", str(tmp / "out"), "--val-sources", "b.wav"])
+            segments[2].pop("source")  # an older manifest: source falls back to the manifest name "b"
+            (tmp / "b.json").write_text(json.dumps({"segments": [segments.pop()]}), encoding="utf-8")
+            (tmp / "m.json").write_text(json.dumps({"segments": segments}), encoding="utf-8")
+            export([str(tmp / "m.json"), str(tmp / "b.json"), "--out", str(tmp / "out"), "--val-sources", "b.wav"])
             train = (tmp / "out" / "train.txt").read_text(encoding="utf-8").splitlines()
             val = (tmp / "out" / "val.txt").read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(train), 1)

@@ -36,12 +36,14 @@ def main(argv=None):
     p.add_argument("--val-sources", nargs="*", default=[], help="source file names held out for validation")
     a = p.parse_args(argv)
 
+    # Compare recording names without extensions: older manifests store "reference05", newer "reference05.wav".
+    held_out = {Path(name).stem for name in a.val_sources}
     train, val, sources = [], [], set()
     for manifest in a.manifests:
         for source, line in rows(manifest):
-            sources.add(source)
-            (val if source in a.val_sources else train).append(line)
-    unknown = set(a.val_sources) - sources
+            sources.add(Path(source).stem)
+            (val if Path(source).stem in held_out else train).append(line)
+    unknown = held_out - sources
     if unknown:
         p.error(f"validation sources with no reviewed segments: {', '.join(sorted(unknown))}")
     if not train:
