@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+*.wav
+*.mp3
+*.flac
+*.mp4
+private_audio/
+checkpoints/
