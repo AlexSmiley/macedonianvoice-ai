@@ -63,5 +63,23 @@
     "analysis": "pending",
     "training_allowed": null,
     "redistribution_allowed": false
+  },
+  {
+    "file": "rts_1988.wav",
+    "description": "Eden raboten den vo RTS (1988): AI-generated per repository owner, 12 min 36 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "pravogovor.wav",
+    "description": "Иницијатива за правоговор и правилно акцентирање: AI-generated per repository owner, 3 min 30 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
   }
 ]

@@ -17,13 +17,16 @@ def main():
     p.add_argument("--model", default="large-v3")
     p.add_argument("--device", default="cpu")
     a = p.parse_args()
+    import librosa
     from faster_whisper import WhisperModel
 
     model = WhisperModel(a.model, device=a.device, compute_type="int8" if a.device == "cpu" else "float16")
     data = json.loads(a.manifest.read_text(encoding="utf-8"))
     flagged = 0
     for item in data["segments"]:
-        segments, _ = model.transcribe(str(a.manifest.parent / item["audio"]), language="mk",
+        # Decode with librosa rather than faster-whisper's PyAV reader, which breaks on some PyAV versions.
+        audio, _ = librosa.load(str(a.manifest.parent / item["audio"]), sr=16000, mono=True)
+        segments, _ = model.transcribe(audio, language="mk",
                                        initial_prompt=MACEDONIAN_PROMPT, word_timestamps=True)
         segments = list(segments)
         item["text"] = " ".join(s.text.strip() for s in segments)
