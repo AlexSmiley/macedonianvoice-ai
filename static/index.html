@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MacedonianVoice AI</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1c1c1c; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .6rem; min-height: 6rem; }
+  .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: .8rem 0; }
+  button { font: inherit; padding: .4rem 1rem; cursor: pointer; }
+  #stressed { font-size: 1.3rem; padding: .6rem; background: #f4f4f4; border-radius: 4px; min-height: 1.5em; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-top: 1rem; }
+  td, th { border-bottom: 1px solid #ddd; padding: .3rem; text-align: left; }
+  .note { color: #666; font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>MacedonianVoice AI</h1>
+<p class="note">Baseline: eSpeak NG driven by this project's rules. Not neural speech; stress is heuristic unless the status says otherwise.</p>
+<textarea id="text">Не го знам точниот одговор, но ќе ти кажам за мене. Во 2026 година прочитав 21 книга.</textarea>
+<div class="row">
+  <button id="analyze">Analyze</button>
+  <button id="frontend">▶ Project rules</button>
+  <button id="espeak">▶ eSpeak NG alone</button>
+  <label>Rate <input id="rate" type="number" value="150" min="80" max="300"></label>
+</div>
+<div id="stressed"></div>
+<audio id="player" controls></audio>
+<table id="words"><thead><tr><th>Word</th><th>Stress</th><th>Phonetic</th><th>Unit</th><th>Status</th></tr></thead><tbody></tbody></table>
+<script>
+const $ = id => document.getElementById(id);
+const post = (path, body) => fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+
+async function analyzeText() {
+  const text = $("text").value;
+  const [a, w] = await Promise.all([post("/annotate", {text}), post("/analyze", {text})]);
+  if (!a.ok || !w.ok) { $("stressed").textContent = "Error " + a.status; return; }
+  $("stressed").textContent = (await a.json()).stressed;
+  const body = $("words").querySelector("tbody");
+  body.replaceChildren(...(await w.json()).map(r => {
+    const tr = document.createElement("tr");
+    for (const v of [r.word, r.stressed_form ?? "", (r.phonetic || []).join(""), r.accentual_unit ?? "", r.status]) {
+      const td = document.createElement("td"); td.textContent = v; tr.append(td);
+    }
+    return tr;
+  }));
+}
+
+async function speak(mode) {
+  const res = await post("/synthesize", {text: $("text").value, mode, rate: Number($("rate").value)});
+  if (!res.ok) { $("stressed").textContent = "Synthesis unavailable (" + res.status + ")"; return; }
+  $("player").src = URL.createObjectURL(await res.blob());
+  $("player").play();
+}
+
+$("analyze").onclick = analyzeText;
+$("frontend").onclick = () => speak("frontend");
+$("espeak").onclick = () => speak("espeak");
+analyzeText();
+</script>
+</body>
+</html>
