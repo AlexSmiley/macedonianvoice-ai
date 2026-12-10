@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from linguistics import IPA, _load_lexicon, analyze, annotate, normalize, number_to_words, to_espeak, to_ipa
+from linguistics import IPA, _load_lexicon, foreign_letters, suspect_words, analyze, annotate, normalize, number_to_words, to_espeak, to_ipa
 
 
 def stress(text):
@@ -59,6 +59,29 @@ class StressTest(unittest.TestCase):
     def test_function_words_unstressed(self):
         self.assertEqual(stress("за книга"), [("за", None), ("книга", 0)])
         self.assertEqual(analyze("и")[0]["status"], "function_word")
+
+
+class MacedonianOnlyTest(unittest.TestCase):
+    def test_macedonian_text_is_clean(self):
+        self.assertEqual(foreign_letters("Ѓорѓи ќе дојде, ѕвезда, љубов, коњ, џеб, ѝ рече, нѐ."), [])
+
+    def test_serbian_letters(self):
+        self.assertEqual([c for c, _ in foreign_letters("ћерка и ђак")], ["ђ", "ћ"])
+
+    def test_bulgarian_and_russian_letters(self):
+        self.assertEqual([c for c, _ in foreign_letters("България щастие ябълка")], ["щ", "ъ", "я"])
+
+    def test_suspect_words(self):
+        found = suspect_words("Ке се размрда. Ето ова е почетакот, Театр.")
+        self.assertEqual([(w, std) for w, std, _ in found], [("ке", "ќе"), ("почетакот", "почетокот"), ("театр", "театар")])
+        self.assertEqual(suspect_words("Ќе дојдам на почетокот."), [])
+
+    def test_latin(self):
+        self.assertEqual(foreign_letters("Македонски OK")[0][1], "Latin")
+        self.assertEqual(foreign_letters("đ ć č š ž"), [(c, "Latin") for c in sorted("đćčšž")])
+
+    def test_kakvo_is_macedonian(self):
+        self.assertEqual(suspect_words("какво дете"), [])
 
 
 class LexiconTest(unittest.TestCase):

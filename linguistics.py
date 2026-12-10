@@ -41,6 +41,66 @@ ORTHOGRAPHIC = {"ѝ": "и", "ѐ": "е"}  # ѝ, ѐ
 
 LEXICON_PATH = Path(__file__).parent / "data" / "lexicon.tsv"
 
+# Letters of other Cyrillic alphabets that never occur in Macedonian. Whisper and other
+# multilingual models sometimes write Serbian ћ/ђ for Macedonian ќ/ѓ, or Bulgarian/Russian ъ, щ, я.
+FOREIGN_CYRILLIC = {
+    "ћ": "Serbian (Macedonian: ќ)", "ђ": "Serbian (Macedonian: ѓ)",
+    "ъ": "Bulgarian/Russian", "щ": "Bulgarian/Russian", "ь": "Bulgarian/Russian", "ю": "Bulgarian/Russian",
+    "я": "Bulgarian/Russian", "й": "Bulgarian/Russian", "ы": "Russian", "э": "Russian", "ё": "Russian",
+    "є": "Ukrainian", "і": "Ukrainian/Belarusian", "ї": "Ukrainian", "ў": "Belarusian",
+}
+
+
+# Words written only with Macedonian letters that are still not standard Macedonian: Serbian or
+# Bulgarian forms, or non-standard pronunciations a transcriber or a voice may produce.
+# word -> (standard Macedonian, reason). Flagged for a listener to check, never corrected silently.
+SUSPECT_WORDS = {
+    "ке": ("ќе", "к for ќ: Whisper error or non-standard pronunciation"),
+    "театр": ("театар", "Serbian/Russian form"),
+    "умират": ("умираат", "Serbian/Russian form"),
+    "врф": ("врв", "spelled as pronounced"),
+    "је": ("е", "Serbian"), "није": ("не е", "Serbian"), "један": ("еден", "Serbian"),
+    "једна": ("една", "Serbian"), "кад": ("кога", "Serbian"), "где": ("каде", "Serbian"),
+    "шта": ("што", "Serbian"), "хвала": ("благодарам", "Serbian"), "овај": ("овој", "Serbian"),
+    "този": ("овој", "Bulgarian"), "тази": ("оваа", "Bulgarian"),
+    "това": ("тоа", "Bulgarian"),
+}
+SUSPECT_PREFIXES = {
+    "почетак": ("почеток", "Serbian form"),
+}
+
+
+def suspect_words(text):
+    """Words that use Macedonian letters but look Serbian, Bulgarian or non-standard.
+
+    Returns a list of (word as written, standard Macedonian, reason), in text order.
+    """
+    found = []
+    for word in re.findall(r"[^\W\d_]+", unicodedata.normalize("NFC", text.lower())):
+        if word in SUSPECT_WORDS:
+            found.append((word, *SUSPECT_WORDS[word]))
+            continue
+        for prefix, (standard, reason) in SUSPECT_PREFIXES.items():
+            if word.startswith(prefix):
+                found.append((word, standard + word[len(prefix):], reason))
+    return found
+
+
+def foreign_letters(text):
+    """Letters in ``text`` that are not Macedonian: other Cyrillic alphabets and Latin.
+
+    Returns a sorted list of (letter, explanation). Empty means the text is Macedonian-only.
+    """
+    found = {}
+    for char in unicodedata.normalize("NFC", text.lower()):
+        if char in FOREIGN_CYRILLIC:
+            found[char] = FOREIGN_CYRILLIC[char]
+        elif char.isalpha() and char not in IPA and char not in ORTHOGRAPHIC:
+            # Any other letter: Latin (including Serbian/Croatian č ć đ š ž), other scripts.
+            name = unicodedata.name(char, "")
+            found[char] = "Latin" if name.startswith("LATIN") else (name.split(" ")[0].title() or "unknown")
+    return sorted(found.items())
+
 
 def _load_lexicon(path=LEXICON_PATH):
     """word -> (stressed nucleus index, status). Stress is marked with U+0301 in the file."""

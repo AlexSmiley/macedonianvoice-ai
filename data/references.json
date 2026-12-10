@@ -33,5 +33,224 @@
     "analysis": "pending",
     "training_allowed": true,
     "redistribution_allowed": false
+  },
+  {
+    "file": "stankovska_ai_replica.wav",
+    "description": "AI-generated replica of the voice of Branka Stankovska (1931-2021), 38 s",
+    "synthetic": true,
+    "voice_of": "Branka Stankovska",
+    "rights": "uploaded by repository owner; consent of the voice owner or estate not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "stankovska_tribute.wav",
+    "description": "Сеќавање за Бранка Станковска (1931-2021): AI-generated replica voice over music, 3 min 47 s",
+    "synthetic": true,
+    "voice_of": "Branka Stankovska",
+    "rights": "uploaded by repository owner; consent of the voice owner or estate not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "mis_ston.wav",
+    "description": "Excerpt in the style of the film Мис Стон (1958): AI-generated replica voices, 1 min 12 s",
+    "synthetic": true,
+    "voice_of": "actors of Мис Стон (1958)",
+    "rights": "uploaded by repository owner; consent of the voice owner or estate not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "rts_1988.wav",
+    "description": "Eden raboten den vo RTS (1988): AI-generated per repository owner, 12 min 36 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "pravogovor.wav",
+    "description": "Иницијатива за правоговор и правилно акцентирање: AI-generated per repository owner, 3 min 30 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "fb_2179824036073847.mp3",
+    "description": "Documentary about Prilep (Facebook download, 320 kbps MP3), 2 min 15 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "file1.wav",
+    "description": "File1: drama set in the Ottoman period, several voices, 28 min 2 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "file2.wav",
+    "description": "File2: continuation of the File1 drama, 35 min 3 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "radio_skopje_1979.wav",
+    "description": "35 години Радио Скопје (1979), 24 min 51 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "spektar_2026.wav",
+    "description": "Македонско радио, емисија Спектар (07.02.2026), 40 min 19 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "makedonija.wav",
+    "description": "Македонија (reading), 5 min 43 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "zivotni_i_lugje.wav",
+    "description": "Животни и луѓе (reading), 7 min 21 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "zivotot_e_ubav.wav",
+    "description": "Животот е убав (reading), 7 min 40 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "soncogled.wav",
+    "description": "Сончоглед (reading), 10 min 40 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "ljubov.wav",
+    "description": "Љубов (reading), 12 min 27 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "nasmevki.wav",
+    "description": "Насмевки (reading), 6 min 41 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "izdrzlivost.wav",
+    "description": "Издржливост (reading), 10 min 50 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "sudbina.wav",
+    "description": "Судбина (reading), 11 min 43 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "generacija.wav",
+    "description": "Генерација (reading), 12 min 22 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "nova_kniga.wav",
+    "description": "Нова книга: Блаже Конески, Ото Бихаљи-Мерин, Гане Тодоровски и Никола Јонков Вапцаров, 14 min 50 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "nokna_ekstaza.wav",
+    "description": "Ноќна екстаза: ТВ лирика (избор од современата македонска поезија), 14 min 48 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "kamenot_i_zmijata.wav",
+    "description": "ТВ лирика: Каменот и змијата, 13 min 55 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "mk_jazik_iminja.wav",
+    "description": "Македонски јазик: Имиња, 11 min 13 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
+  },
+  {
+    "file": "zboruvame_imenki.wav",
+    "description": "Зборуваме, запознаваме: Именки и видови именки по значење, 16 min 27 s",
+    "synthetic": true,
+    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
+    "analysis": "pending",
+    "training_allowed": null,
+    "redistribution_allowed": false
   }
 ]

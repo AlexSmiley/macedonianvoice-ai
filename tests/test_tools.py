@@ -39,6 +39,14 @@ class PlanClipsTest(unittest.TestCase):
 
 
 class ExportTest(unittest.TestCase):
+    def test_refuses_serbian_letters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            segments = [{"audio": "a_0.wav", "source": "a.wav", "text": "ћерка", "reviewed": True}]
+            (tmp / "m.json").write_text(json.dumps({"segments": segments}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Serbian"):
+                export([str(tmp / "m.json"), "--out", str(tmp / "out")])
+
     def test_only_reviewed_and_split_by_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
@@ -62,3 +70,14 @@ class ExportTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TranscribeHelpersTest(unittest.TestCase):
+    def test_write_json_is_atomic(self):
+        from tools.transcribe import write_json
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "m.partial.json"
+            write_json(path, {"segments": [1]})
+            write_json(path, {"segments": [1, 2]})
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"segments": [1, 2]})
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ["m.partial.json"])
