@@ -51,6 +51,41 @@ FOREIGN_CYRILLIC = {
 }
 
 
+# Words written only with Macedonian letters that are still not standard Macedonian: Serbian or
+# Bulgarian forms, or non-standard pronunciations a transcriber or a voice may produce.
+# word -> (standard Macedonian, reason). Flagged for a listener to check, never corrected silently.
+SUSPECT_WORDS = {
+    "ке": ("ќе", "к for ќ: Whisper error or non-standard pronunciation"),
+    "театр": ("театар", "Serbian/Russian form"),
+    "умират": ("умираат", "Serbian/Russian form"),
+    "врф": ("врв", "spelled as pronounced"),
+    "је": ("е", "Serbian"), "није": ("не е", "Serbian"), "један": ("еден", "Serbian"),
+    "једна": ("една", "Serbian"), "кад": ("кога", "Serbian"), "где": ("каде", "Serbian"),
+    "шта": ("што", "Serbian"), "хвала": ("благодарам", "Serbian"), "овај": ("овој", "Serbian"),
+    "какво": ("што", "Bulgarian"), "този": ("овој", "Bulgarian"), "тази": ("оваа", "Bulgarian"),
+    "това": ("тоа", "Bulgarian"),
+}
+SUSPECT_PREFIXES = {
+    "почетак": ("почеток", "Serbian form"),
+}
+
+
+def suspect_words(text):
+    """Words that use Macedonian letters but look Serbian, Bulgarian or non-standard.
+
+    Returns a list of (word as written, standard Macedonian, reason), in text order.
+    """
+    found = []
+    for word in re.findall(r"[^\W\d_]+", unicodedata.normalize("NFC", text.lower())):
+        if word in SUSPECT_WORDS:
+            found.append((word, *SUSPECT_WORDS[word]))
+            continue
+        for prefix, (standard, reason) in SUSPECT_PREFIXES.items():
+            if word.startswith(prefix):
+                found.append((word, standard + word[len(prefix):], reason))
+    return found
+
+
 def foreign_letters(text):
     """Letters in ``text`` that are not Macedonian: other Cyrillic alphabets and Latin.
 
