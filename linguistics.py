@@ -14,6 +14,10 @@ from pathlib import Path
 VOWELS = set("аеиоу")
 ALPHABET = "абвгдѓежзѕијклљмнњопрстќуфхцчџш"
 IPA = dict(zip(ALPHABET, "a b v ɡ d ɟ ɛ ʒ z d͡z i j k l ʎ m n ɲ ɔ p r s t c u f x t͡s t͡ʃ d͡ʒ ʃ".split()))
+# Macedonian has 31 phonemes, one per letter. A Piper voice (phoneme_type "text") reads one codepoint per
+# phoneme, so each letter gets exactly one symbol from Piper's default phoneme map. Piper has ʦ but no
+# ʣ ʧ ʤ, so ѕ ч џ use symbols Macedonian never needs (ʑ ʂ ʐ). This keeps ц apart from т+с.
+PIPER = {**IPA, "ѕ": "ʑ", "ц": "ʦ", "ч": "ʂ", "џ": "ʐ"}
 # eSpeak NG phoneme mnemonics for the "mk" voice, checked with
 # `espeak-ng -v mk --ipa "[[...]]"` (eSpeak NG 1.51). Vowels are always full:
 # standard Macedonian has no unstressed vowel reduction.
@@ -534,8 +538,7 @@ def to_espeak(text):
 LEXICON = _load_lexicon()
 
 
-def to_ipa(text):
-    """Phonetic IPA after voicing rules, ˈ before each stressed nucleus, one space between accentual units."""
+def _transcribe(text, symbols, syllabic_mark):
     out, current_unit = "", None
     for token in analyze_tokens(text):
         if "punct" in token:
@@ -551,14 +554,17 @@ def to_ipa(text):
         current_unit = token["unit"]
         stressed = token["nuclei"][token["stress_index"]] if token["stressed"] and token.get("stress_index") is not None else None
         for i, sound in enumerate(token["sounds"]):
-            symbol = IPA[sound] + ("̩" if sound == "р" and i in token["nuclei"] else "")
+            symbol = symbols[sound] + (syllabic_mark if sound == "р" and i in token["nuclei"] else "")
             out += ("ˈ" if i == stressed else "") + symbol
     return out.strip()
 
 
-def to_piper_phonemes(text):
-    """Phoneme string for a Piper voice trained with phoneme_type "text" (one codepoint per phoneme).
+def to_ipa(text):
+    """Phonetic IPA after voicing rules, ˈ before each stressed nucleus, one space between accentual units."""
+    return _transcribe(text, IPA, "\u0329")
 
-    Same as to_ipa without the tie bar, which Piper's default phoneme map lacks: t͡s -> ts.
-    """
-    return to_ipa(text).replace("\u0361", "")
+
+def to_piper_phonemes(text):
+    """Phoneme string for a Piper voice trained with phoneme_type "text": exactly one symbol per phoneme
+    (see PIPER), plus ˈ for stress and spaces between accentual units. Same rules as to_ipa."""
+    return _transcribe(text, PIPER, "")

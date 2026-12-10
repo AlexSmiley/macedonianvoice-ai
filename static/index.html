@@ -23,6 +23,7 @@
   <button id="analyze">Analyze</button>
   <button id="frontend">▶ Project rules</button>
   <button id="espeak">▶ eSpeak NG alone</button>
+  <button id="neural">▶ Neural voice</button>
   <label>Rate <input id="rate" type="number" value="150" min="80" max="300"></label>
 </div>
 <div id="stressed"></div>
@@ -49,7 +50,7 @@ async function analyzeText() {
 
 async function speak(mode) {
   const res = await post("/synthesize", {text: $("text").value, mode, rate: Number($("rate").value)});
-  if (!res.ok) { $("stressed").textContent = "Synthesis unavailable (" + res.status + ")"; return; }
+  if (!res.ok) { const body = await res.json().catch(() => ({})); $("stressed").textContent = body.detail || ("Synthesis unavailable (" + res.status + ")"); return; }
   $("player").src = URL.createObjectURL(await res.blob());
   $("player").play();
 }
@@ -57,6 +58,7 @@ async function speak(mode) {
 $("analyze").onclick = analyzeText;
 $("frontend").onclick = () => speak("frontend");
 $("espeak").onclick = () => speak("espeak");
+$("neural").onclick = () => speak("neural");
 analyzeText();
 </script>
 </body>

@@ -29,3 +29,25 @@ class AppTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NeuralModeTest(unittest.TestCase):
+    def test_without_a_voice_explains_what_to_set(self):
+        import os
+        os.environ.pop("VOICE_MODEL", None)
+        response = client.post("/synthesize", json={"text": "Добар ден", "mode": "neural"})
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("VOICE_MODEL", response.json()["detail"])
+
+    def test_with_a_trained_voice(self):
+        import os
+        model = os.environ.get("TEST_VOICE_MODEL")
+        if not model:
+            self.skipTest("set TEST_VOICE_MODEL to a trained Piper .onnx voice to run this")
+        os.environ["VOICE_MODEL"] = model
+        try:
+            response = client.post("/synthesize", json={"text": "Не го знам.", "mode": "neural"})
+        finally:
+            os.environ.pop("VOICE_MODEL")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content[:4], b"RIFF")

@@ -1,0 +1,32 @@
+# Fine-tune Piper's English-only base model (LibriTTS-R, CC BY 4.0) into one Macedonian voice.
+# Input is this project's phonemes (phoneme_type "text"), so stress, clitic groups and voicing
+# come from linguistics.py, not from any other language's rules.
+# Paths are filled in by training/train_mk.sh; values marked "match base" must equal the base
+# checkpoint so its weights can be copied.
+model:
+  num_speakers: 1
+  gin_channels: 0
+  sample_rate: 22050          # match base
+  resblock: "2"               # match base
+  resblock_kernel_sizes: [3, 5, 7]
+  resblock_dilation_sizes: [[1, 2], [2, 6], [3, 12]]
+  upsample_rates: [8, 8, 4]
+  upsample_initial_channel: 256
+  upsample_kernel_sizes: [16, 16, 8]
+  use_mrd: true
+  use_sdp: true
+  learning_rate: 0.0001       # half the base rate: fine-tuning, not training from scratch
+  learning_rate_d: 0.00005
+  mos_metric: none
+data:
+  phoneme_type: text
+  espeak_voice: mk            # recorded in the voice config only; phonemes come from metadata.csv
+  sample_rate: 22050
+  batch_size: 16
+  validation_split: 0.05
+  num_test_examples: 4
+  trim_silence: true
+trainer:
+  max_epochs: 2000
+  precision: 32
+  log_every_n_steps: 20

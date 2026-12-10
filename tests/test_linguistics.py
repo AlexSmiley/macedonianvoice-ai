@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from linguistics import IPA, _load_lexicon, foreign_letters, suspect_words, analyze, annotate, normalize, number_to_words, to_espeak, to_ipa
+from linguistics import ALPHABET, IPA, PIPER, to_piper_phonemes, _load_lexicon, foreign_letters, suspect_words, analyze, annotate, normalize, number_to_words, to_espeak, to_ipa
 
 
 def stress(text):
@@ -170,6 +170,27 @@ class EspeakTest(unittest.TestCase):
 
     def test_unsupported_passthrough(self):
         self.assertEqual(to_espeak("Hello свет"), "hello [[sv'et]]")
+
+
+
+class PiperPhonemeTest(unittest.TestCase):
+    def test_31_phonemes_one_symbol_each(self):
+        self.assertEqual(len(ALPHABET), 31)
+        symbols = [PIPER[c] for c in ALPHABET]
+        self.assertEqual(len(set(symbols)), 31)
+        self.assertTrue(all(len(s) == 1 for s in symbols), symbols)
+
+    def test_symbols_in_piper_map(self):
+        try:
+            from piper_tts.phoneme_ids import DEFAULT_PHONEME_ID_MAP
+        except ImportError:
+            self.skipTest("piper-tts not installed")
+        self.assertEqual([c for c in ALPHABET if PIPER[c] not in DEFAULT_PHONEME_ID_MAP], [])
+
+    def test_affricate_is_not_a_cluster(self):
+        self.assertNotEqual(to_piper_phonemes("оцека"), to_piper_phonemes("отсека"))
+        self.assertNotEqual(to_piper_phonemes("ѕвезда"), to_piper_phonemes("цвезда"))
+        self.assertEqual(to_piper_phonemes("чичко"), "ʂˈiʂkɔ")
 
 
 if __name__ == "__main__":

@@ -11,3 +11,31 @@ Owner confirmed training permission for five registered sources; redistribution 
    Only reviewed segments are written. Lines are `audio|text|stressed text|IPA`. Validation is split by source recording, never by clip.
 
 Candidate neural architecture: VITS trained on the IPA column (stress marked with ˈ before the stressed nucleus), subject to checkpoint license and language compatibility review. No neural training implementation or checkpoint yet. Use speaker-disjoint evaluation for a multispeaker model.
+
+## Review the transcripts
+
+```
+REVIEW_DIR=private_audio uvicorn review_app:app --port 8001
+```
+
+Open http://localhost:8001, listen to each clip, correct the text, and press **Одобри** (Ctrl+Enter).
+Use **Не е македонски** for anything Serbian, Bulgarian or mixed: those clips never reach training.
+Approval is refused while a non-Macedonian letter remains. Write the voice's name in the speaker field:
+a voice is trained from **one** speaker only.
+
+## Neural voice (Piper)
+
+There is no ready-made Macedonian neural voice (Meta MMS has no Macedonian model). We fine-tune Piper's
+**English-only** base model, so no Serbian or Bulgarian voice data is involved. Pronunciation comes from
+`linguistics.py`: the model is given our phonemes (stress, accentual units, voicing), not letters.
+
+Macedonian has 31 phonemes, one per letter, and each has exactly one symbol (`PIPER` in `linguistics.py`).
+An affricate is never split into two sounds: ц ≠ т+с, ѕ ≠ д+з, ч ≠ т+ш, џ ≠ д+ж.
+
+1. Export the approved clips of one voice:
+   `python tools/export_dataset.py private_audio/*/*.transcribed.json --format piper --speaker "<name>" --out dataset`
+2. Train on a GPU: open `training/train_macedonian_voice.ipynb` in Google Colab (or run
+   `bash training/setup_piper.sh && training/train_mk.sh dataset out` on a GPU machine).
+3. Use it: `VOICE_MODEL=out/mk_voice.onnx uvicorn app:app`, then press **▶ Neural voice**.
+
+About 1–3 hours of clean approved speech from one voice is a good first target.
