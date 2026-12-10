@@ -554,3 +554,11 @@ def to_ipa(text):
             symbol = IPA[sound] + ("̩" if sound == "р" and i in token["nuclei"] else "")
             out += ("ˈ" if i == stressed else "") + symbol
     return out.strip()
+
+
+def to_piper_phonemes(text):
+    """Phoneme string for a Piper voice trained with phoneme_type "text" (one codepoint per phoneme).
+
+    Same as to_ipa without the tie bar, which Piper's default phoneme map lacks: t͡s -> ts.
+    """
+    return to_ipa(text).replace("\u0361", "")

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Преглед на снимки — MacedonianVoice</title>
+<style>
+  :root { --ok: #1f7a3a; --bad: #a32020; --warn: #9a6200; --line: #ddd; }
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 0; color: #1c1c1c; display: grid; grid-template-columns: 17rem 1fr; height: 100vh; }
+  aside { border-right: 1px solid var(--line); overflow-y: auto; padding: .8rem; background: #fafafa; }
+  main { overflow-y: auto; padding: 1rem 1.4rem; }
+  h1 { font-size: 1.1rem; margin: 0 0 .6rem; }
+  .file { padding: .45rem .5rem; border-radius: 4px; cursor: pointer; margin-bottom: .2rem; }
+  .file:hover, .file.active { background: #e8eef7; }
+  .file small { display: block; color: #666; }
+  .bar { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; margin-bottom: .8rem; }
+  .seg { border: 1px solid var(--line); border-radius: 6px; padding: .6rem .8rem; margin-bottom: .6rem; }
+  .seg.current { outline: 2px solid #3b6fd8; }
+  .seg[data-status="approved"] { border-left: 5px solid var(--ok); }
+  .seg[data-status="rejected"] { border-left: 5px solid #888; opacity: .7; }
+  .seg[data-status="non_macedonian"] { border-left: 5px solid var(--bad); }
+  .head { display: flex; gap: .6rem; align-items: center; font-size: .85rem; color: #555; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; margin: .4rem 0; padding: .4rem; min-height: 3.2em; }
+  .stressed { color: #555; font-size: .9rem; }
+  .flags span { display: inline-block; font-size: .8rem; padding: .05rem .4rem; border-radius: 3px; margin: .15rem .3rem 0 0; }
+  .flag-foreign { background: #fde2e2; color: var(--bad); }
+  .flag-suspect { background: #fff1d6; color: var(--warn); }
+  .actions { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin-top: .3rem; }
+  button { font: inherit; padding: .25rem .7rem; cursor: pointer; border-radius: 4px; border: 1px solid #bbb; background: #fff; }
+  button.ok { border-color: var(--ok); color: var(--ok); }
+  button.bad { border-color: var(--bad); color: var(--bad); }
+  input.speaker { width: 7rem; font: inherit; padding: .2rem .3rem; }
+  .err { color: var(--bad); font-size: .85rem; }
+  kbd { border: 1px solid #ccc; border-radius: 3px; padding: 0 .25rem; font-size: .8rem; background: #f6f6f6; }
+  .help { font-size: .8rem; color: #666; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Снимки</h1>
+  <div id="files"></div>
+  <div class="help">
+    <kbd>Space</kbd> пушти · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> одобри и следна ·
+    <kbd>Ctrl</kbd>+<kbd>R</kbd> отфрли · <kbd>Ctrl</kbd>+<kbd>M</kbd> не е македонски ·
+    <kbd>↑</kbd>/<kbd>↓</kbd> претходна/следна (надвор од текстот)
+  </div>
+</aside>
+<main>
+  <div class="bar">
+    <strong id="title">Изберете снимка лево</strong>
+    <label><input type="checkbox" id="flaggedFirst" checked> Означените прво</label>
+    <label><input type="checkbox" id="hideDone"> Скриј прегледаните</label>
+    <span id="summary"></span>
+  </div>
+  <div id="segments"></div>
+</main>
+<audio id="player"></audio>
+<script>
+const $ = id => document.getElementById(id);
+const STATUS_LABEL = {pending: "непрегледано", approved: "одобрено", rejected: "отфрлено", non_macedonian: "не е македонски"};
+let manifest = null, rows = [], current = 0;
+
+async function loadFiles() {
+  const files = await (await fetch("/api/manifests")).json();
+  $("files").replaceChildren(...files.map(f => {
+    const div = document.createElement("div");
+    div.className = "file" + (manifest === f.id ? " active" : "");
+    div.innerHTML = `<b></b><small></small>`;
+    div.querySelector("b").textContent = f.id.replace(/^prepared_/, "");
+    div.querySelector("small").textContent =
+      `${f.approved + f.rejected + f.non_macedonian}/${f.segments} прегледани · ${f.approved_minutes} мин одобрени · ${f.flagged} означени`;
+    div.onclick = () => openManifest(f.id);
+    return div;
+  }));
+}
+
+function isFlagged(r) { return r.foreign_letters.length || r.suspect_words.length; }
+
+async function openManifest(id) {
+  manifest = id;
+  rows = await (await fetch(`/api/manifests/${encodeURIComponent(id)}`)).json();
+  $("title").textContent = id.replace(/^prepared_/, "");
+  current = 0;
+  render();
+  loadFiles();
+}
+
+function ordered() {
+  let list = rows.slice();
+  if ($("hideDone").checked) list = list.filter(r => r.status === "pending");
+  if ($("flaggedFirst").checked) list.sort((a, b) => (isFlagged(b) - isFlagged(a)) || (a.index - b.index));
+  return list;
+}
+
+function flagsHtml(r) {
+  const box = document.createElement("div");
+  box.className = "flags";
+  for (const c of r.foreign_letters) {
+    const s = document.createElement("span"); s.className = "flag-foreign"; s.textContent = `туѓа буква: ${c}`; box.append(s);
+  }
+  for (const w of r.suspect_words) {
+    const s = document.createElement("span"); s.className = "flag-suspect";
+    s.textContent = `${w.word} → ${w.standard} (${w.reason})`; box.append(s);
+  }
+  return box;
+}
+
+function render() {
+  const list = ordered();
+  const done = rows.filter(r => r.status !== "pending").length;
+  const minutes = rows.filter(r => r.status === "approved").reduce((t, r) => t + r.end - r.start, 0) / 60;
+  $("summary").textContent = `${done}/${rows.length} прегледани · ${minutes.toFixed(1)} мин одобрени`;
+  $("segments").replaceChildren(...list.map((r, pos) => {
+    const div = document.createElement("div");
+    div.className = "seg" + (pos === current ? " current" : "");
+    div.dataset.status = r.status;
+    div.dataset.index = r.index;
+    const head = document.createElement("div"); head.className = "head";
+    const play = document.createElement("button"); play.textContent = "▶"; play.onclick = () => { current = pos; playRow(r); render(); };
+    const info = document.createElement("span");
+    info.textContent = `#${r.index} · ${fmt(r.start)}–${fmt(r.end)} · ${STATUS_LABEL[r.status]}` + (r.speaker_auto ? ` · глас (авто): ${r.speaker_auto}` : "");
+    head.append(play, info);
+    const ta = document.createElement("textarea"); ta.value = r.text; ta.onfocus = () => { if (current !== pos) { current = pos; markCurrent(); } };
+    const stressed = document.createElement("div"); stressed.className = "stressed"; stressed.textContent = "Акцент: " + r.stressed;
+    const actions = document.createElement("div"); actions.className = "actions";
+    const speaker = document.createElement("input"); speaker.className = "speaker"; speaker.placeholder = "говорник"; speaker.value = r.speaker;
+    const err = document.createElement("span"); err.className = "err";
+    const mk = (label, cls, status) => { const b = document.createElement("button"); b.textContent = label; b.className = cls;
+      b.onclick = () => decide(r, status, ta.value, speaker.value, err); return b; };
+    actions.append(mk("✓ Одобри", "ok", "approved"), mk("✗ Отфрли", "", "rejected"),
+                   mk("⚠ Не е македонски", "bad", "non_macedonian"), mk("↺ Врати", "", "pending"), speaker, err);
+    div.append(head, ta, stressed, flagsHtml(r), actions);
+    return div;
+  }));
+}
+
+function markCurrent() {
+  document.querySelectorAll(".seg").forEach((d, i) => d.classList.toggle("current", i === current));
+}
+
+function fmt(t) { const m = Math.floor(t / 60); return `${m}:${String(Math.floor(t % 60)).padStart(2, "0")}`; }
+
+function playRow(r) {
+  const p = $("player");
+  p.src = `/audio/${encodeURIComponent(manifest)}/${encodeURIComponent(r.audio)}`;
+  p.play();
+}
+
+async function decide(r, status, text, speaker, err) {
+  err.textContent = "";
+  const res = await fetch(`/api/manifests/${encodeURIComponent(manifest)}/${r.index}`, {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({text, status, speaker, note: ""})});
+  const body = await res.json();
+  if (!res.ok) { err.textContent = body.detail; return false; }
+  Object.assign(r, {text: text.trim(), status: body.status, speaker, foreign_letters: body.foreign_letters,
+                    suspect_words: body.suspect_words, stressed: body.stressed});
+  const list = ordered();
+  current = Math.min(current + (status === "pending" ? 0 : 1), list.length - 1);
+  render();
+  loadFiles();
+  const next = document.querySelectorAll(".seg")[current];
+  if (next) { next.scrollIntoView({block: "center"}); }
+  return true;
+}
+
+document.addEventListener("keydown", e => {
+  const segs = document.querySelectorAll(".seg");
+  const seg = segs[current];
+  if (!seg) return;
+  const r = rows.find(x => String(x.index) === seg.dataset.index);
+  const inText = e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT";
+  const ta = seg.querySelector("textarea"), sp = seg.querySelector("input.speaker"), err = seg.querySelector(".err");
+  if (e.ctrlKey && e.key === "Enter") { e.preventDefault(); decide(r, "approved", ta.value, sp.value, err); }
+  else if (e.ctrlKey && (e.key === "r" || e.key === "R")) { e.preventDefault(); decide(r, "rejected", ta.value, sp.value, err); }
+  else if (e.ctrlKey && (e.key === "m" || e.key === "M")) { e.preventDefault(); decide(r, "non_macedonian", ta.value, sp.value, err); }
+  else if (!inText && e.key === " ") { e.preventDefault(); playRow(r); }
+  else if (!inText && e.key === "ArrowDown") { e.preventDefault(); current = Math.min(current + 1, segs.length - 1); markCurrent(); segs[current].scrollIntoView({block: "center"}); }
+  else if (!inText && e.key === "ArrowUp") { e.preventDefault(); current = Math.max(current - 1, 0); markCurrent(); segs[current].scrollIntoView({block: "center"}); }
+});
+$("flaggedFirst").onchange = () => { current = 0; render(); };
+$("hideDone").onchange = () => { current = 0; render(); };
+loadFiles();
+</script>
+</body>
+</html>

@@ -81,3 +81,24 @@ class TranscribeHelpersTest(unittest.TestCase):
             write_json(path, {"segments": [1, 2]})
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"segments": [1, 2]})
             self.assertEqual([p.name for p in Path(tmp).iterdir()], ["m.partial.json"])
+
+
+class PiperExportTest(unittest.TestCase):
+    def test_piper_folder_and_speaker_filter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for name in ("a_0.wav", "a_1.wav", "b_0.wav"):
+                (tmp / name).write_bytes(b"RIFF")
+            segments = [
+                {"audio": "a_0.wav", "source": "a.wav", "text": "Не го знам.", "reviewed": True, "speaker": "Ана"},
+                {"audio": "a_1.wav", "source": "a.wav", "text": "Прст.", "reviewed": True, "speaker_auto": "S2"},
+                {"audio": "b_0.wav", "source": "b.wav", "text": "Ѓорѓи ќе дојде.", "reviewed": True, "speaker": "Ана"},
+            ]
+            (tmp / "m.json").write_text(json.dumps({"segments": segments}), encoding="utf-8")
+            out = tmp / "out"
+            export([str(tmp / "m.json"), "--out", str(out), "--format", "piper", "--speaker", "Ана",
+                    "--val-sources", "b.wav"])
+            self.assertEqual((out / "metadata.csv").read_text(encoding="utf-8"), "a_0.wav|nˈɛɡɔznam.\n")
+            self.assertEqual((out / "metadata_val.csv").read_text(encoding="utf-8"), "b_0.wav|ɟˈɔrɟi cɛ dˈɔjdɛ.\n")
+            self.assertEqual(sorted(p.name for p in (out / "wavs").iterdir()), ["a_0.wav", "b_0.wav"])
+            self.assertIn("не́ го знам.", (out / "transcripts.tsv").read_text(encoding="utf-8"))
