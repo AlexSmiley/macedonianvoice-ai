@@ -1,6 +1,6 @@
 """Group transcribed clips by voice, so one voice can be chosen for training.
 
-    python tools/speakers.py private_audio/*/*.transcribed.json [--threshold 0.35]
+    python tools/speakers.py private_audio/*/*.transcribed.json [--threshold 0.6]
 
 Each clip gets a voice print (SpeechBrain ECAPA-TDNN trained on VoxCeleb, Apache-2.0). Clips whose
 prints are close are grouped across all files, and each segment gets ``speaker_auto`` ("глас_01", ...),
@@ -94,7 +94,7 @@ def cluster(vectors, threshold):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("manifests", nargs="+", type=Path)
-    p.add_argument("--threshold", type=float, default=0.35,
+    p.add_argument("--threshold", type=float, default=0.6,
                    help="cosine distance under which clips count as one voice (lower = stricter)")
     p.add_argument("--dry-run", action="store_true", help="report only, do not write speaker_auto")
     a = p.parse_args(argv)
