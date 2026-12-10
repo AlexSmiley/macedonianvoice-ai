@@ -16,7 +16,7 @@ ALPHABET = "абвгдѓежзѕијклљмнњопрстќуфхцчџш"
 IPA = dict(zip(ALPHABET, "a b v ɡ d ɟ ɛ ʒ z d͡z i j k l ʎ m n ɲ ɔ p r s t c u f x t͡s t͡ʃ d͡ʒ ʃ".split()))
 # Macedonian has 31 phonemes, one per letter. A Piper voice (phoneme_type "text") reads one codepoint per
 # phoneme, so each letter gets exactly one symbol from Piper's default phoneme map. Piper has ʦ but no
-# ʣ ʧ ʤ, so ѕ ч џ use symbols Macedonian never needs (ʑ ʂ ʐ). This keeps ц apart from т+с.
+# ʣ ʧ ʤ, so ѕ /ʣ/, ч /ʧ/, џ /ʤ/ use symbols Macedonian never needs (ʑ ʂ ʐ) as labels. ц stays apart from т+с.
 PIPER = {**IPA, "ѕ": "ʑ", "ц": "ʦ", "ч": "ʂ", "џ": "ʐ"}
 # eSpeak NG phoneme mnemonics for the "mk" voice, checked with
 # `espeak-ng -v mk --ipa "[[...]]"` (eSpeak NG 1.51). Vowels are always full:
@@ -116,10 +116,10 @@ def _load_lexicon(path=LEXICON_PATH):
         for row in rows:
             marked = unicodedata.normalize("NFC", row[0].strip().lower())
             status = row[1].strip() if len(row) > 1 else "seed_lexicon"
-            letters, marks = _strip_marks(marked)
+            letters, marks, syllabic = _strip_marks(marked)
             if len(marks) != 1:
                 raise ValueError(f"lexicon entry needs exactly one stress mark: {row[0]!r}")
-            nuclei = syllable_nuclei(letters)
+            nuclei = syllable_nuclei(letters, syllabic)
             if marks[0] not in nuclei:
                 raise ValueError(f"lexicon entry marks a letter that is not a vowel or syllabic р: {row[0]!r}")
             lexicon["".join(letters)] = (nuclei.index(marks[0]), status)
@@ -287,8 +287,10 @@ def normalize(text):
 # ---------------------------------------------------------------- phonology
 
 def _strip_marks(word):
-    """Split a word into bare letters and the indexes of letters carrying an explicit stress mark."""
-    letters, marks = [], []
+    """Split a word into bare letters, the indexes of letters carrying an explicit stress mark, and the
+    indexes of р written with an apostrophe before it, which marks it syllabic: 'рж, за'ржи, 'рбет."""
+    letters, marks, syllabic = [], [], []
+    apostrophe = False
     for char in word:
         if char in STRESS_MARKS and letters:
             marks.append(len(letters) - 1)
@@ -296,16 +298,23 @@ def _strip_marks(word):
             letters.append(ORTHOGRAPHIC[char])
             if len(word) > 2:  # нѐ, сѐ, ѝ are spelling conventions; inside longer words ѐ/ѝ mark stress.
                 marks.append(len(letters) - 1)
-        elif char not in "'’":  # apostrophe before syllabic р: 'рж
+        elif char in "'’":
+            apostrophe = True
+            continue
+        else:
+            if apostrophe and char == "р":
+                syllabic.append(len(letters))
             letters.append(char)
-    return letters, marks
+        apostrophe = False
+    return letters, marks, syllabic
 
 
-def syllable_nuclei(letters):
-    """Indexes of syllable nuclei: vowels, plus р between consonants or at a word edge next to one (прст, рж, црвен)."""
+def syllable_nuclei(letters, syllabic=()):
+    """Indexes of syllable nuclei: vowels, р written as syllabic ('р, see _strip_marks), plus р between
+    consonants or at a word edge next to one (прст, рж, црвен)."""
     nuclei = []
     for i, char in enumerate(letters):
-        if char in VOWELS:
+        if char in VOWELS or i in syllabic:
             nuclei.append(i)
         elif char == "р":
             before = letters[i - 1] if i else None
@@ -347,7 +356,7 @@ def tokenize(text):
 
 def _word_info(token, lexicon):
     token = unicodedata.normalize("NFC", token)
-    letters, marks = _strip_marks(token)
+    letters, marks, syllabic = _strip_marks(token)
     word = "".join(letters)
     # The spelling form tells clitics apart from homographs: ѝ (to her) is not и (and).
     key = "".join(c for c in token if c not in STRESS_MARKS and c not in "'’")
@@ -355,12 +364,15 @@ def _word_info(token, lexicon):
     if not letters or any(c not in IPA for c in letters):
         info["status"] = "unsupported"
         return info
-    info["nuclei"] = syllable_nuclei(letters)
+    info["nuclei"] = syllable_nuclei(letters, syllabic)
     marked = [info["nuclei"].index(m) for m in marks if m in info["nuclei"]]
     if marked:
         info["explicit"] = marked[0]
     if word in lexicon:
         info["lexicon"] = lexicon[word]
+    elif word.endswith("јќи") and len(info["nuclei"]) >= 3:
+        # Verbal adverbs keep stress before -јќи: вика́јќи, оде́јќи, зборува́јќи (a fixed exception to the rule).
+        info["lexicon"] = (len(info["nuclei"]) - 2, "rule_verbal_adverb")
     return info
 
 

@@ -173,6 +173,29 @@ class EspeakTest(unittest.TestCase):
 
 
 
+class WikipediaRulesTest(unittest.TestCase):
+    """Examples from mk.wikipedia, "Фонетика и фонологија на македонскиот јазик"."""
+
+    def test_stress_examples(self):
+        for word, ipa in [("дете", "dˈɛtɛ"), ("мајка", "mˈajka"), ("татко", "tˈatkɔ"), ("таткото", "tˈatkɔtɔ"),
+                          ("татковци", "tˈatkɔft͡si"), ("татковците", "tatkˈɔft͡sitɛ")]:
+            self.assertEqual(to_ipa(word), ipa, word)
+
+    def test_verbal_adverbs(self):
+        self.assertEqual(to_ipa("викајќи"), "vikˈajci")
+        self.assertEqual(to_ipa("одејќи"), "ɔdˈɛjci")
+
+    def test_loanwords(self):
+        self.assertEqual(to_ipa("клише"), "kliʃˈɛ")
+        self.assertEqual(to_ipa("генеза"), "ɡɛnˈɛza")
+        self.assertEqual(to_ipa("литература"), "litɛratˈura")
+
+    def test_apostrophe_marks_syllabic_r(self):
+        self.assertEqual(to_ipa("’рж"), "ˈr̩ʃ")
+        self.assertEqual(to_ipa("’рбет"), "ˈr̩bɛt")
+        self.assertIn("r̩", to_ipa("за’ржи"))
+
+
 class PiperPhonemeTest(unittest.TestCase):
     def test_31_phonemes_one_symbol_each(self):
         self.assertEqual(len(ALPHABET), 31)

@@ -30,7 +30,9 @@ There is no ready-made Macedonian neural voice (Meta MMS has no Macedonian model
 `linguistics.py`: the model is given our phonemes (stress, accentual units, voicing), not letters.
 
 Macedonian has 31 phonemes, one per letter, and each has exactly one symbol (`PIPER` in `linguistics.py`).
-An affricate is never split into two sounds: ц ≠ т+с, ѕ ≠ д+з, ч ≠ т+ш, џ ≠ д+ж.
+ѕ /ʣ/ (as in English "beds"), ц /ʦ/ ("bats"), ч /ʧ/ ("chill") and џ /ʤ/ ("judge") are each one letter and
+get one symbol, so ц is never confused with т+с ("оцека" ≠ "отсека"). Letter values follow
+macedonianlanguage.org, "The Macedonian Alphabet and Pronunciation".
 
 1. Export the approved clips of one voice:
    `python tools/export_dataset.py private_audio/*/*.transcribed.json --format piper --speaker "<name>" --out dataset`
