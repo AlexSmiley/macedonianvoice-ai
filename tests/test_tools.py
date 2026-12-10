@@ -70,3 +70,14 @@ class ExportTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TranscribeHelpersTest(unittest.TestCase):
+    def test_write_json_is_atomic(self):
+        from tools.transcribe import write_json
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "m.partial.json"
+            write_json(path, {"segments": [1]})
+            write_json(path, {"segments": [1, 2]})
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"segments": [1, 2]})
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ["m.partial.json"])

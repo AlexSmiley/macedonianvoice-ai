@@ -78,6 +78,10 @@ class MacedonianOnlyTest(unittest.TestCase):
 
     def test_latin(self):
         self.assertEqual(foreign_letters("Македонски OK")[0][1], "Latin")
+        self.assertEqual(foreign_letters("đ ć č š ž"), [(c, "Latin") for c in sorted("đćčšž")])
+
+    def test_kakvo_is_macedonian(self):
+        self.assertEqual(suspect_words("какво дете"), [])
 
 
 class LexiconTest(unittest.TestCase):

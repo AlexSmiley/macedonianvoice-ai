@@ -62,7 +62,7 @@ SUSPECT_WORDS = {
     "је": ("е", "Serbian"), "није": ("не е", "Serbian"), "један": ("еден", "Serbian"),
     "једна": ("една", "Serbian"), "кад": ("кога", "Serbian"), "где": ("каде", "Serbian"),
     "шта": ("што", "Serbian"), "хвала": ("благодарам", "Serbian"), "овај": ("овој", "Serbian"),
-    "какво": ("што", "Bulgarian"), "този": ("овој", "Bulgarian"), "тази": ("оваа", "Bulgarian"),
+    "този": ("овој", "Bulgarian"), "тази": ("оваа", "Bulgarian"),
     "това": ("тоа", "Bulgarian"),
 }
 SUSPECT_PREFIXES = {
@@ -95,8 +95,10 @@ def foreign_letters(text):
     for char in unicodedata.normalize("NFC", text.lower()):
         if char in FOREIGN_CYRILLIC:
             found[char] = FOREIGN_CYRILLIC[char]
-        elif "a" <= char <= "z":
-            found[char] = "Latin"
+        elif char.isalpha() and char not in IPA and char not in ORTHOGRAPHIC:
+            # Any other letter: Latin (including Serbian/Croatian č ć đ š ž), other scripts.
+            name = unicodedata.name(char, "")
+            found[char] = "Latin" if name.startswith("LATIN") else (name.split(" ")[0].title() or "unknown")
     return sorted(found.items())
 
 
