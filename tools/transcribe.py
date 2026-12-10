@@ -22,8 +22,16 @@ def main():
 
     model = WhisperModel(a.model, device=a.device, compute_type="int8" if a.device == "cpu" else "float16")
     data = json.loads(a.manifest.read_text(encoding="utf-8"))
+    dest = a.manifest.with_suffix(".transcribed.json")
+    # Checkpoint so a restarted machine resumes instead of starting over.
+    partial = a.manifest.with_suffix(".partial.json")
+    if partial.exists():
+        data = json.loads(partial.read_text(encoding="utf-8"))
     flagged = 0
     for item in data["segments"]:
+        if "foreign_letters" in item:  # transcribed before a restart
+            flagged += bool(item["foreign_letters"])
+            continue
         # Decode with librosa rather than faster-whisper's PyAV reader, which breaks on some PyAV versions.
         audio, _ = librosa.load(str(a.manifest.parent / item["audio"]), sr=16000, mono=True)
         segments, _ = model.transcribe(audio, language="mk",
@@ -37,9 +45,10 @@ def main():
         item["reviewed"] = False
         done = data["segments"].index(item) + 1
         if done % 10 == 0:
+            partial.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
             print(f"{a.manifest.stem}: {done}/{len(data['segments'])} segments", flush=True)
-    dest = a.manifest.with_suffix(".transcribed.json")
     dest.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    partial.unlink(missing_ok=True)
     print(f"{len(data['segments'])} segments, {flagged} with non-Macedonian letters (see \"foreign_letters\")")
 
 
