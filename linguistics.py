@@ -68,9 +68,17 @@ SUSPECT_WORDS = {
     "шта": ("што", "Serbian"), "хвала": ("благодарам", "Serbian"), "овај": ("овој", "Serbian"),
     "този": ("овој", "Bulgarian"), "тази": ("оваа", "Bulgarian"),
     "това": ("тоа", "Bulgarian"),
+    "своје": ("свое", "Serbian"), "ге": ("ќе", "Whisper error"), "ушче": ("уште", "dialect"),
+    "позицији": ("позиции", "Serbian"),
 }
 SUSPECT_PREFIXES = {
     "почетак": ("почеток", "Serbian form"),
+    "председател": ("претседател", "Russian/Bulgarian/Serbian form"),
+    "граган": ("граѓан", "г for ѓ"),
+    "действ": ("дејств", "Russian/Bulgarian spelling"),
+    "мощн": ("моќн", "Russian/Bulgarian form"),
+    "существ": ("суштеств", "Russian/Bulgarian form"),
+    "обшт": ("општ", "Bulgarian form"),
 }
 
 
