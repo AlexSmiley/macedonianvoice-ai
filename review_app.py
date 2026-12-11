@@ -8,7 +8,10 @@ then open http://127.0.0.1:8001/. Nothing leaves your machine. Decisions are wri
 import json
 import os
 from pathlib import Path
-from typing import Literal
+try:
+    from typing import Literal
+except ImportError:  # Python 3.7
+    from typing_extensions import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
