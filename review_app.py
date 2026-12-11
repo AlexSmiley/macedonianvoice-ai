@@ -97,7 +97,7 @@ def audio(manifest_id: str, clip: str):
     # Serve only clips listed in the manifest: no path from the URL reaches the filesystem.
     if clip not in {s["audio"] for s in data["segments"]}:
         raise HTTPException(404, "Unknown clip")
-    return FileResponse(path.parent / clip, media_type="audio/wav")
+    return FileResponse(path.parent / clip, media_type="audio/flac" if clip.endswith(".flac") else "audio/wav")
 
 
 @app.post("/api/manifests/{manifest_id}/{index}")
