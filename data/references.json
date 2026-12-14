@@ -252,5 +252,27 @@
     "analysis": "pending",
     "training_allowed": null,
     "redistribution_allowed": false
+  },
+  {
+    "files": [
+      "ljubov.wav",
+      "sudbina.wav",
+      "generacija.wav",
+      "soncogled.wav",
+      "izdrzlivost.wav",
+      "zivotot_e_ubav.wav",
+      "zivotni_i_lugje.wav",
+      "nasmevki.wav",
+      "makedonija.wav",
+      "spektar_2026.wav"
+    ],
+    "description": "Narrator глас_01 (Наташа Андрееска): 10 episodes, 508 reviewed clips, 75.1 min used to train the neural voice",
+    "synthetic": true,
+    "voice_of": "Наташа Андрееска",
+    "rights": "AI-generated voice; repository owner confirms consent for training and for publishing the trained voice (2026-12-14); scope not independently verified",
+    "analysis": "reviewed by repository owner",
+    "training_allowed": true,
+    "model_release_allowed": true,
+    "redistribution_allowed": false
   }
 ]
