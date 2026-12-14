@@ -47,6 +47,29 @@ class ExportTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Serbian"):
                 export([str(tmp / "m.json"), "--out", str(tmp / "out")])
 
+    def test_refuses_serbian_words(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            segments = [{"audio": "a_0.wav", "source": "a.wav", "text": "Они што доцнат", "reviewed": True}]
+            (tmp / "m.json").write_text(json.dumps({"segments": segments}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "оние"):
+                export([str(tmp / "m.json"), "--out", str(tmp / "out")])
+
+    def test_skips_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            segments = [
+                {"audio": "a_0.wav", "source": "a.wav", "text": "Добар ден.", "reviewed": True,
+                 "review_status": "approved"},
+                {"audio": "a_1.wav", "source": "a.wav", "text": "друг говорител", "reviewed": True,
+                 "review_status": "rejected"},
+            ]
+            (tmp / "m.json").write_text(json.dumps({"segments": segments}), encoding="utf-8")
+            export([str(tmp / "m.json"), "--out", str(tmp / "out")])
+            train = (tmp / "out" / "train.txt").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(train), 1)
+        self.assertIn("Добар ден.", train[0])
+
     def test_only_reviewed_and_split_by_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)

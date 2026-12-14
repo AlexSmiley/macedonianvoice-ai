@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from linguistics import annotate, foreign_letters, to_ipa, to_piper_phonemes  # noqa: E402
+from linguistics import annotate, foreign_letters, suspect_words, to_ipa, to_piper_phonemes  # noqa: E402
 
 
 def segments(manifest_path, speakers=None):
@@ -36,6 +36,9 @@ def segments(manifest_path, speakers=None):
         text = (item.get("text") or "").strip()
         if not item.get("reviewed") or not text or "|" in text:
             continue
+        # The review tool marks rejected clips as reviewed too: only approved ones are training data.
+        if item.get("review_status", "approved") != "approved":
+            continue
         if speakers and (item.get("speaker") or item.get("speaker_auto") or "") not in speakers:
             continue
         foreign = foreign_letters(text)
@@ -43,6 +46,10 @@ def segments(manifest_path, speakers=None):
             # A reviewed transcript must still be Macedonian-only: one ћ or ъ teaches the model a foreign sound.
             letters = ", ".join(f"{c} ({why})" for c, why in foreign)
             raise ValueError(f"{item['audio']}: non-Macedonian letters in reviewed text: {letters}")
+        suspects = suspect_words(text)
+        if suspects:
+            words = ", ".join(f"{w} -> {std} ({why})" for w, std, why in suspects)
+            raise ValueError(f"{item['audio']}: Serbian, Bulgarian or non-standard words in reviewed text: {words}")
         audio = (manifest_path.parent / item["audio"]).resolve()
         source = item.get("source") or manifest_path.stem.split(".")[0]
         yield source, audio, text
