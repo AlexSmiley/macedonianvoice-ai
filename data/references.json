@@ -122,91 +122,111 @@
     "file": "spektar_2026.wav",
     "description": "Македонско радио, емисија Спектар (07.02.2026), 40 min 19 s",
     "synthetic": true,
-    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
-    "analysis": "pending",
-    "training_allowed": null,
-    "redistribution_allowed": false
+    "rights": "AI-generated voice; repository owner confirms consent for training and for publishing the trained voice (2026-12-14); scope not independently verified. Only the narrator's clips are used; the guest's voice is not covered and is not used",
+    "analysis": "reviewed by repository owner",
+    "training_allowed": true,
+    "redistribution_allowed": false,
+    "voice_of": "Наташа Андрееска (narrator, глас_01)",
+    "model_release_allowed": true
   },
   {
     "file": "makedonija.wav",
     "description": "Македонија (reading), 5 min 43 s",
     "synthetic": true,
-    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
-    "analysis": "pending",
-    "training_allowed": null,
-    "redistribution_allowed": false
+    "rights": "AI-generated voice; repository owner confirms consent for training and for publishing the trained voice (2026-12-14); scope not independently verified",
+    "analysis": "reviewed by repository owner",
+    "training_allowed": true,
+    "redistribution_allowed": false,
+    "voice_of": "Наташа Андрееска (narrator, глас_01)",
+    "model_release_allowed": true
   },
   {
     "file": "zivotni_i_lugje.wav",
     "description": "Животни и луѓе (reading), 7 min 21 s",
     "synthetic": true,
-    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
-    "analysis": "pending",
-    "training_allowed": null,
-    "redistribution_allowed": false
+    "rights": "AI-generated voice; repository owner confirms consent for training and for publishing the trained voice (2026-12-14); scope not independently verified",
+    "analysis": "reviewed by repository owner",
+    "training_allowed": true,
+    "redistribution_allowed": false,
+    "voice_of": "Наташа Андрееска (narrator, глас_01)",
+    "model_release_allowed": true
   },
   {
     "file": "zivotot_e_ubav.wav",
     "description": "Животот е убав (reading), 7 min 40 s",
     "synthetic": true,
-    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
-    "analysis": "pending",
-    "training_allowed": null,
-    "redistribution_allowed": false
+    "rights": "AI-generated voice; repository owner confirms consent for training and for publishing the trained voice (2026-12-14); scope not independently verified",
+    "analysis": "reviewed by repository owner",
+    "training_allowed": true,
+    "redistribution_allowed": false,
+    "voice_of": "Наташа Андрееска (narrator, глас_01)",
+    "model_release_allowed": true
   },
   {
     "file": "soncogled.wav",
     "description": "Сончоглед (reading), 10 min 40 s",
     "synthetic": true,
-    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
-    "analysis": "pending",
-    "training_allowed": null,
-    "redistribution_allowed": false
+    "rights": "AI-generated voice; repository owner confirms consent for training and for publishing the trained voice (2026-12-14); scope not independently verified",
+    "analysis": "reviewed by repository owner",
+    "training_allowed": true,
+    "redistribution_allowed": false,
+    "voice_of": "Наташа Андрееска (narrator, глас_01)",
+    "model_release_allowed": true
   },
   {
     "file": "ljubov.wav",
     "description": "Љубов (reading), 12 min 27 s",
     "synthetic": true,
-    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
-    "analysis": "pending",
-    "training_allowed": null,
-    "redistribution_allowed": false
+    "rights": "AI-generated voice; repository owner confirms consent for training and for publishing the trained voice (2026-12-14); scope not independently verified",
+    "analysis": "reviewed by repository owner",
+    "training_allowed": true,
+    "redistribution_allowed": false,
+    "voice_of": "Наташа Андрееска (narrator, глас_01)",
+    "model_release_allowed": true
   },
   {
     "file": "nasmevki.wav",
     "description": "Насмевки (reading), 6 min 41 s",
     "synthetic": true,
-    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
-    "analysis": "pending",
-    "training_allowed": null,
-    "redistribution_allowed": false
+    "rights": "AI-generated voice; repository owner confirms consent for training and for publishing the trained voice (2026-12-14); scope not independently verified",
+    "analysis": "reviewed by repository owner",
+    "training_allowed": true,
+    "redistribution_allowed": false,
+    "voice_of": "Наташа Андрееска (narrator, глас_01)",
+    "model_release_allowed": true
   },
   {
     "file": "izdrzlivost.wav",
     "description": "Издржливост (reading), 10 min 50 s",
     "synthetic": true,
-    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
-    "analysis": "pending",
-    "training_allowed": null,
-    "redistribution_allowed": false
+    "rights": "AI-generated voice; repository owner confirms consent for training and for publishing the trained voice (2026-12-14); scope not independently verified",
+    "analysis": "reviewed by repository owner",
+    "training_allowed": true,
+    "redistribution_allowed": false,
+    "voice_of": "Наташа Андрееска (narrator, глас_01)",
+    "model_release_allowed": true
   },
   {
     "file": "sudbina.wav",
     "description": "Судбина (reading), 11 min 43 s",
     "synthetic": true,
-    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
-    "analysis": "pending",
-    "training_allowed": null,
-    "redistribution_allowed": false
+    "rights": "AI-generated voice; repository owner confirms consent for training and for publishing the trained voice (2026-12-14); scope not independently verified",
+    "analysis": "reviewed by repository owner",
+    "training_allowed": true,
+    "redistribution_allowed": false,
+    "voice_of": "Наташа Андрееска (narrator, глас_01)",
+    "model_release_allowed": true
   },
   {
     "file": "generacija.wav",
     "description": "Генерација (reading), 12 min 22 s",
     "synthetic": true,
-    "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
-    "analysis": "pending",
-    "training_allowed": null,
-    "redistribution_allowed": false
+    "rights": "AI-generated voice; repository owner confirms consent for training and for publishing the trained voice (2026-12-14); scope not independently verified",
+    "analysis": "reviewed by repository owner",
+    "training_allowed": true,
+    "redistribution_allowed": false,
+    "voice_of": "Наташа Андрееска (narrator, глас_01)",
+    "model_release_allowed": true
   },
   {
     "file": "nova_kniga.wav",
@@ -251,28 +271,6 @@
     "rights": "uploaded by repository owner, stated to be AI-generated; consent of the voice owners not yet documented",
     "analysis": "pending",
     "training_allowed": null,
-    "redistribution_allowed": false
-  },
-  {
-    "files": [
-      "ljubov.wav",
-      "sudbina.wav",
-      "generacija.wav",
-      "soncogled.wav",
-      "izdrzlivost.wav",
-      "zivotot_e_ubav.wav",
-      "zivotni_i_lugje.wav",
-      "nasmevki.wav",
-      "makedonija.wav",
-      "spektar_2026.wav"
-    ],
-    "description": "Narrator глас_01 (Наташа Андрееска): 10 episodes, 508 reviewed clips, 75.1 min used to train the neural voice",
-    "synthetic": true,
-    "voice_of": "Наташа Андрееска",
-    "rights": "AI-generated voice; repository owner confirms consent for training and for publishing the trained voice (2026-12-14); scope not independently verified",
-    "analysis": "reviewed by repository owner",
-    "training_allowed": true,
-    "model_release_allowed": true,
     "redistribution_allowed": false
   }
 ]
